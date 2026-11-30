@@ -97,7 +97,7 @@
                                 <p class="text-xs text-stone-400 uppercase tracking-wider mb-3 italic">{{ $s->chatlieu->TenChatLieu ?? 'Vải lụa truyền thống' }}</p>
                             </div>
                             <div>
-                                @php $giaSanPham = $s->chiTietSanPham->min('Gia'); @endphp
+                                @php $giaSanPham = $s->gia_sap_xep ?? $s->chiTietSanPham->min('Gia'); @endphp
                                 <p class="text-red-800 font-bold text-lg mb-4">
                                     {{ $giaSanPham !== null ? number_format((float) $giaSanPham, 0, ',', '.') . 'đ' : 'Liên hệ' }}
                                 </p>

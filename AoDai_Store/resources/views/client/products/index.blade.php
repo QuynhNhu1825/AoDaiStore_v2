@@ -123,7 +123,7 @@
         </div>
 
         {{-- PHÂN TRANG --}}
-        <div class="mt-16 flex justify-center">
+        <div class="mt-16 flex justify-center pagination-custom">
             {{ $products->appends(request()->all())->links() }}
         </div>
 
@@ -131,3 +131,8 @@
 </section>
 
 @endsection
+<style>
+.pagination-custom nav > div:first-child {
+    display: none !important;
+}
+</style>
