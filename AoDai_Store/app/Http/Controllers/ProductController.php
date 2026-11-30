@@ -73,13 +73,15 @@ $query = Product::with([
         
         // Sắp xếp theo lựa chọn của khách, mặc định hiển thị sản phẩm cũ trước
         if (in_array($request->sort, ['price_asc', 'price_desc'], true)) {
-            $query->withMin(
-                ['chiTietSanPham as gia_thap_nhat' => function ($q) {
+            $descending = $request->sort === 'price_desc';
+            $query->withAggregate(
+                ['chiTietSanPham as gia_sap_xep' => function ($q) {
                     $q->where('IsDeleted', 0);
                 }],
-                'Gia'
+                'Gia',
+                $descending ? 'max' : 'min'
             )
-                ->orderBy('gia_thap_nhat', $request->sort === 'price_desc' ? 'desc' : 'asc')
+                ->orderBy('gia_sap_xep', $descending ? 'desc' : 'asc')
                 ->orderBy('MaSanPham', 'asc');
 
         } elseif ($request->sort === 'newest') {
