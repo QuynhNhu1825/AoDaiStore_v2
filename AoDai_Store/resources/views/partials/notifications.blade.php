@@ -66,7 +66,7 @@
 </style>
 
 <script>
-    const notificationDuration = 3000;
+    const notificationDuration = 2000;
     const activeNotifications = new Map();
 
     function showNotification({ icon = 'info', title, text }) {

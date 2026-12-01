@@ -18,7 +18,7 @@ class OrderController extends Controller
 
 /**
  * Danh sách đơn hàng của khách hàng.
- * Lọc theo trạng thái, phân trang 5 đơn/trang.
+ * Lọc theo trạng thái.
  * Kiểm tra sản phẩm đã đánh giá.
  */
 public function index(Request $request)

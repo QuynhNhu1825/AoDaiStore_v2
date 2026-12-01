@@ -11,7 +11,7 @@
                     <span class="absolute inset-y-0 left-3 flex items-center text-stone-400">
                         <i class="fas fa-search text-xs"></i>
                     </span>
-                    <input type="text" name="search" placeholder="Tìm tên danh mục, mã danh mục..." value="{{ request('search') }}"
+                    <input type="text" name="search" placeholder="Tìm theo tên danh mục, mã danh mục..." value="{{ request('search') }}"
                         class="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[11px] focus:ring-0 focus:border-red-700 transition-all">
                 </div>
 

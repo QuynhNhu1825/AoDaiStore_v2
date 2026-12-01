@@ -1,17 +1,7 @@
-FROM node:22-bookworm-slim AS frontend
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm install
-
-COPY . .
-RUN npm run build
-
-
 FROM composer:2 AS composer
 
 
-FROM php:8.2-apache
+FROM php:8.2-apache AS backend
 WORKDIR /var/www/html
 
 # Cài đặt PHP extensions và Apache
@@ -34,6 +24,21 @@ RUN composer install \
     --prefer-dist \
     --no-scripts \
     --no-autoloader
+
+
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+# Tailwind scans Laravel's pagination templates for utility classes.
+COPY --from=backend /var/www/html/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/ ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+RUN npm run build
+
+
+FROM backend
 
 # Copy mã nguồn Laravel
 COPY . .

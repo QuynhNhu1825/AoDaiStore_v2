@@ -169,12 +169,11 @@
 
     <div>
         <p class="font-semibold text-stone-800">
-            Thanh toán qua ví VietQR.
+            Thanh toán qua VietQR.
         </p>
 
         <p class="text-xs text-stone-500 mt-1">
             Quét mã QR và xác nhận thanh toán.
-            Không phát sinh giao dịch ngân hàng thực tế.
         </p>
     </div>
 </label>

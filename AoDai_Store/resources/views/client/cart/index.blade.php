@@ -215,7 +215,6 @@
                                                 hover:bg-stone-100
                                                 border-r border-stone-300
                                                 text-stone-600"
-                                            data-id="{{ $item->MaGioHang }}"
                                             data-type="decrease"
                                         >
                                             -
@@ -223,11 +222,11 @@
 
                                         <input
                                             type="text"
-                                            id="qty-{{ $item->MaGioHang }}"
+                                            inputmode="numeric"
+                                            aria-label="Số lượng {{ $sanPham->TenSanPham }}"
                                             value="{{ $item->SoLuong }}"
-                                            class="w-12 text-center border-none
+                                            class="cart-quantity w-12 text-center border-none
                                                 focus:ring-0 text-stone-700 font-semibold"
-                                            readonly
                                         >
 
                                         <button
@@ -236,7 +235,6 @@
                                                 hover:bg-stone-100
                                                 border-l border-stone-300
                                                 text-stone-600"
-                                            data-id="{{ $item->MaGioHang }}"
                                             data-type="increase"
                                         >
                                             +
@@ -246,7 +244,7 @@
 
                                     <div class="text-right">
 
-                                        <p class="text-red-800 font-bold text-base sm:text-lg lg:text-xl whitespace-nowrap">
+                                        <p class="cart-item-total text-red-800 font-bold text-base sm:text-lg lg:text-xl whitespace-nowrap">
                                             {{ number_format(
                                                 ($detail->Gia ?? 0) * $item->SoLuong,
                                                 0, ',', '.'
@@ -362,9 +360,6 @@
 </section>
 
 
-{{-- ==================== JQUERY VÀ JAVASCRIPT ==================== --}}
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
 <script>
     // ==================== XỬ LÝ CHO NGƯỜI ĐÃ ĐĂNG NHẬP ====================
     function confirmClearCart() {
@@ -390,45 +385,9 @@
         });
     }
 
-    $(document).ready(function () {
-        // Cập nhật số lượng qua Ajax (Backend)
-        $(document).on('click', '.btn-update', function (e) {
-            e.preventDefault();
-            let id = $(this).data('id');
-            let type = $(this).data('type');
-            let inputField = $('#qty-' + id);
-
-            $.ajax({
-                url: "{{ route('update.quantity') }}",
-                method: "POST",
-                data: { _token: "{{ csrf_token() }}", id: id, type: type },
-                success: function (response) {
-                    if (response.success) {
-                        inputField.val(response.new_qty);
-                        showNotification({
-                            icon: 'success',
-                            title: 'Đã cập nhật số lượng'
-                        }).then(() => location.reload());
-                    }
-                },
-                error: function (xhr) {
-                const response = xhr.responseJSON;
-
-                showNotification({
-                    icon: 'warning',
-                    title: 'Không đủ số lượng!',
-                    text: response?.message || 'Số lượng sản phẩm vượt quá tồn kho hiện tại.'
-                });
-            }
-            });
-        });
-    });
-
-
     // ==================== XỬ LÝ RIÊNG CHO KHÁCH VÃNG LAI (LOCAL STORAGE) ====================
     const isGuest = {{ Auth::check() ? 'false' : 'true' }};
     const imgBaseUrl = "{{ asset('img/products') }}/";
-    const checkoutUrl = "{{ route('checkout.home') }}";
     const productDetailUrl = @js(route('product.detail', ['id' => '__PRODUCT_ID__'], absolute: false));
 
     function readGuestCart() {
@@ -451,13 +410,12 @@
     }
 
     
+function guestItemKey(item) {
+    return `guest:${item.productId}:${item.colorId}:${item.sizeId}`;
+}
+
 function renderGuestCart(cart) {
     let itemsHtml = '';
-
-    // Mỗi biến thể có một mã chọn riêng
-    function guestItemKey(item) {
-        return `guest:${item.productId}:${item.colorId}:${item.sizeId}`;
-    }
 
     // Đọc danh sách đã chọn của khách vãng lai
     let selectedIds = [];
@@ -557,28 +515,29 @@ function renderGuestCart(cart) {
                                     border-stone-300 rounded">
                             <button
                                 type="button"
-                                onclick="guestUpdateQty(${index}, -1)"
-                                class="px-3 py-1 hover:bg-stone-100
+                                data-type="decrease"
+                                class="btn-update px-3 py-1 hover:bg-stone-100
                                        border-r border-stone-300"
                             >-</button>
 
                             <input
                                 type="text"
+                                inputmode="numeric"
+                                aria-label="Số lượng sản phẩm"
                                 value="${item.SoLuong}"
-                                class="w-12 text-center border-none
+                                class="cart-quantity w-12 text-center border-none
                                        focus:ring-0 font-semibold"
-                                readonly
                             >
 
                             <button
                                 type="button"
-                                onclick="guestUpdateQty(${index}, 1)"
-                                class="px-3 py-1 hover:bg-stone-100
+                                data-type="increase"
+                                class="btn-update px-3 py-1 hover:bg-stone-100
                                        border-l border-stone-300"
                             >+</button>
                         </div>
 
-                       <p class="text-red-800 font-bold text-base sm:text-lg lg:text-xl whitespace-nowrap">
+                       <p class="cart-item-total text-red-800 font-bold text-base sm:text-lg lg:text-xl whitespace-nowrap">
                             ${formatCartMoney(itemTotal)}
                         </p>
                     </div>
@@ -684,41 +643,6 @@ function renderGuestCart(cart) {
     updateCartSummary();
 }
 
-    // Các hàm phụ trợ cho khách vãng lai
-    function guestUpdateQty(index, step) {
-    let cart = readGuestCart();
-
-    if (!cart[index]) return;
-
-    const currentQty = Number(cart[index].SoLuong);
-    const newQty = currentQty + step;
-    const stock = Number(cart[index].stock ?? cart[index].SoLuongTon ?? 0);
-
-    if (newQty < 1) return;
-
-    // Kiểm tra tồn kho khi tăng số lượng
-    if (step > 0 && newQty > stock) {
-        showNotification({
-            icon: 'warning',
-            title: 'Không đủ số lượng!',
-            text: `Sản phẩm chỉ còn ${stock} sản phẩm trong kho. Bạn đang có ${currentQty} sản phẩm trong giỏ.`
-        });
-
-        return;
-    }
-
-    cart[index].SoLuong = newQty;
-
-    localStorage.setItem('guest_cart', JSON.stringify(cart));
-
-    showNotification({
-        icon: 'success',
-        title: 'Đã cập nhật số lượng'
-    });
-
-    updateGuestCartBadge();
-    renderGuestCart(cart);
-}
     function guestRemoveItem(index) {
         confirmNotification({
             title: 'Xóa sản phẩm này?',
@@ -791,6 +715,103 @@ function formatCartMoney(amount) {
     return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
 }
 
+async function updateMemberQuantity(id, type, quantity) {
+    const response = await fetch("{{ route('update.quantity') }}", {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': "{{ csrf_token() }}"
+        },
+        body: JSON.stringify({ id, type, quantity })
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Vui lòng thử lại.');
+    }
+
+    return Number(result.new_qty);
+}
+
+function updateGuestQuantity(id, type, quantity) {
+    const cart = readGuestCart();
+    const item = cart.find(item => guestItemKey(item) === id);
+
+    if (!item) {
+        throw new Error('Không tìm thấy sản phẩm trong giỏ hàng.');
+    }
+
+    const currentQuantity = Number(item.SoLuong);
+    const stock = Number(item.stock ?? item.SoLuongTon ?? currentQuantity);
+    const newQuantity = type === 'set'
+        ? quantity
+        : Math.max(1, currentQuantity + (type === 'increase' ? 1 : -1));
+
+    if (type !== 'decrease' && newQuantity > stock) {
+        throw new Error(`Sản phẩm chỉ còn ${stock} sản phẩm trong kho.`);
+    }
+
+    item.SoLuong = newQuantity;
+    localStorage.setItem('guest_cart', JSON.stringify(cart));
+    return newQuantity;
+}
+
+async function changeCartQuantity(item, type) {
+    if (item.hasAttribute('aria-busy')) return;
+
+    const input = item.querySelector('.cart-quantity');
+    const currentQuantity = Number(item.dataset.quantity);
+    const enteredValue = type === 'set' ? input.value.trim() : '';
+    const quantity = type === 'set' ? Number(enteredValue) : undefined;
+
+    if (type === 'set' && (!/^\d+$/.test(enteredValue) || !Number.isSafeInteger(quantity) || quantity < 1)) {
+        input.value = currentQuantity;
+        showNotification({ icon: 'warning', title: 'Vui lòng nhập số nguyên từ 1 trở lên.' });
+        return;
+    }
+
+    if (quantity === currentQuantity || (type === 'decrease' && currentQuantity === 1)) {
+        input.value = currentQuantity;
+        return;
+    }
+
+    item.setAttribute('aria-busy', 'true');
+    input.readOnly = true;
+    updateCartSummary();
+
+    try {
+        const newQuantity = isGuest
+            ? updateGuestQuantity(item.dataset.id, type, quantity)
+            : await updateMemberQuantity(item.dataset.id, type, quantity);
+
+        input.value = newQuantity;
+        item.dataset.quantity = newQuantity;
+        item.querySelector('.cart-item-total').textContent =
+            formatCartMoney(Number(item.dataset.price) * newQuantity);
+
+        if (isGuest) {
+            updateGuestCartBadge();
+        } else {
+            const badge = document.getElementById('header-cart-count');
+            if (badge) badge.textContent = Number(badge.textContent) + newQuantity - currentQuantity;
+        }
+
+        showNotification({ icon: 'success', title: 'Đã cập nhật số lượng' });
+    } catch (error) {
+        input.value = currentQuantity;
+        showNotification({
+            icon: 'warning',
+            title: 'Không thể cập nhật số lượng',
+            text: error.message
+        });
+    } finally {
+        input.readOnly = false;
+        item.removeAttribute('aria-busy');
+        updateCartSummary();
+    }
+}
+
 // Tính lại tổng tiền
 function updateCartSummary() {
     const cartItems = document.querySelectorAll('.cart-item');
@@ -852,7 +873,7 @@ function updateCartSummary() {
     }
 
     if (checkoutButton) {
-        checkoutButton.disabled = selectedCount === 0;
+        checkoutButton.disabled = selectedCount === 0 || !!document.querySelector('.cart-item[aria-busy]');
 
         checkoutButton.textContent = selectedCount > 0
             ? `Đặt hàng (${selectedCount} sản phẩm)`
@@ -873,8 +894,22 @@ function updateCartSummary() {
     }
 }
 
-// Xử lý khi chọn từng sản phẩm hoặc chọn tất cả
+document.addEventListener('click', function(event) {
+    const button = event.target.closest('.btn-update');
+    if (button) changeCartQuantity(button.closest('.cart-item'), button.dataset.type);
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' && !event.isComposing && event.target.classList.contains('cart-quantity')) {
+        event.preventDefault();
+        event.target.blur();
+    }
+});
+
 document.addEventListener('change', function(event) {
+    if (event.target.classList.contains('cart-quantity')) {
+        changeCartQuantity(event.target.closest('.cart-item'), 'set');
+    }
 
     if (event.target.classList.contains('cart-checkbox')) {
         saveCartSelection();

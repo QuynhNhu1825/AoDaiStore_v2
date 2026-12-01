@@ -5,9 +5,21 @@
 @section('content')
 <div class="w-full max-w-full min-w-0 space-y-4 admin-products-page" id="full-container">
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-        <x-admin.stat-card label="Tổng sản phẩm" :value="$totalProducts" icon="fas fa-shirt" />
-        <x-admin.stat-card label="Đang hoạt động" :value="$activeProducts" icon="fas fa-circle-check" color="green" />
-        <x-admin.stat-card label="Ngừng kinh doanh" :value="max(0, $totalProducts - $activeProducts)" icon="fas fa-ban" color="slate" />
+        @foreach([
+            ['label' => 'Tổng sản phẩm', 'value' => $totalProducts, 'icon' => 'fas fa-shirt', 'color' => 'red'],
+            ['label' => 'Đang kinh doanh', 'value' => $activeProducts, 'icon' => 'fas fa-circle-check', 'color' => 'green'],
+            ['label' => 'Ngừng kinh doanh', 'value' => max(0, $totalProducts - $activeProducts), 'icon' => 'fas fa-ban', 'color' => 'slate'],
+        ] as $stat)
+            <div class="admin-stat-card">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-stone-100">
     <form action="{{ route('admin.products.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(160px,1fr)_minmax(300px,2fr)_auto] items-stretch gap-3">
@@ -17,7 +29,7 @@
                 <i class="fas fa-search text-[10px]"></i>
             </span>
             <input type="text" name="search" 
-                placeholder="Tìm kiếm..." 
+                placeholder="Tìm theo tên sản phẩm.." 
                 value="{{ request('search') }}"
                 class="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[11px] focus:ring-0 focus:border-red-700 transition-all">
         </div>

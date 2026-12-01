@@ -60,11 +60,23 @@
 
     {{-- THỐNG KÊ ĐƠN HÀNG: 5 THẺ, RESPONSIVE --}}
     <div class="grid grid-cols-2 xl:grid-cols-5 gap-2 sm:gap-3">
-        <x-admin.stat-card label="Tổng đơn hàng" :value="$totalOrders" icon="fas fa-receipt" color="green" />
-        <x-admin.stat-card label="Chờ xác nhận" :value="$pendingOrders" icon="fas fa-clock" color="amber" />
-        <x-admin.stat-card label="Đang giao" :value="$shippingOrders" icon="fas fa-truck" color="indigo" />
-        <x-admin.stat-card label="Đã giao" :value="$deliveredOrders" icon="fas fa-circle-check" color="green" />
-        <x-admin.stat-card label="Chờ duyệt hủy" :value="$pendingCancellationOrders" icon="fas fa-exclamation-circle" color="amber" />
+        @foreach([
+            ['label' => 'Tổng đơn hàng', 'value' => $totalOrders, 'icon' => 'fas fa-receipt', 'color' => 'green'],
+            ['label' => 'Chờ xác nhận', 'value' => $pendingOrders, 'icon' => 'fas fa-clock', 'color' => 'amber'],
+            ['label' => 'Đang giao', 'value' => $shippingOrders, 'icon' => 'fas fa-truck', 'color' => 'indigo'],
+            ['label' => 'Đã giao', 'value' => $deliveredOrders, 'icon' => 'fas fa-circle-check', 'color' => 'green'],
+            ['label' => 'Chờ duyệt hủy', 'value' => $pendingCancellationOrders, 'icon' => 'fas fa-exclamation-circle', 'color' => 'amber'],
+        ] as $stat)
+            <div class="admin-stat-card">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
 
     {{-- BỘ LỌC --}}

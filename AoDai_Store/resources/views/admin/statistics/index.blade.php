@@ -4,10 +4,22 @@
 <div class="w-full min-w-0 space-y-5">
 
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
-        <x-admin.stat-card label="Doanh thu" :value="$tongDoanhThu" unit="đ" icon="fas fa-wallet" />
-        <x-admin.stat-card label="Tổng đơn hàng" :value="$tongDonHang" icon="fas fa-receipt" color="green" />
-        <x-admin.stat-card label="Đã giao" :value="$donDaGiao" icon="fas fa-circle-check" color="green" />
-        <x-admin.stat-card label="Sản phẩm đã bán" :value="$soSanPhamDaBan" icon="fas fa-box" color="amber" />
+        @foreach([
+            ['label' => 'Doanh thu', 'value' => $tongDoanhThu, 'icon' => 'fas fa-wallet', 'color' => 'red', 'unit' => ' đ'],
+            ['label' => 'Tổng đơn hàng', 'value' => $tongDonHang, 'icon' => 'fas fa-receipt', 'color' => 'green'],
+            ['label' => 'Đã giao', 'value' => $donDaGiao, 'icon' => 'fas fa-circle-check', 'color' => 'green'],
+            ['label' => 'Sản phẩm đã bán', 'value' => $soSanPhamDaBan, 'icon' => 'fas fa-box', 'color' => 'amber'],
+        ] as $stat)
+            <div class="admin-stat-card">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}{{ $stat['unit'] ?? '' }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
     
     <form method="GET" action="{{ route('statistics.index') }}" class="bg-white border border-red-100 shadow-sm rounded-2xl p-4">

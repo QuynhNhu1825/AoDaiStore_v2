@@ -657,6 +657,7 @@ public function edit($MaSanPham)
 
         }
     }
+    // Chuyển đổi trạng thái
     public function toggleStatus($MaSanPham)
     {
         try {

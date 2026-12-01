@@ -105,8 +105,7 @@ class RegisterController extends Controller
             'NgayXoa'     => null,
         ]);
 
-        return redirect('/')
-            ->with('openLoginModal', true)
-            ->with('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
+        return redirect('/?login=1')
+              ->with('success', 'Đăng ký thành công! Vui lòng đăng nhập.');
     }
 }

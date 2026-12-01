@@ -19,7 +19,7 @@
 
                 <input type="text"
                        name="search"
-                       placeholder="Tìm kiếm theo tên kích cỡ"
+                       placeholder="Tìm theo tên kích cỡ"
                        value="{{ request('search') }}"
                        class="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[11px] focus:ring-0 focus:border-red-700 transition-all">
             </div>

@@ -7,10 +7,22 @@
 
     {{-- THẺ THỐNG KÊ --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <x-admin.stat-card label="Tổng sản phẩm" :value="$totalProducts" icon="fas fa-shirt" :href="route('admin.products.index')" />
-        <x-admin.stat-card label="Danh mục sản phẩm" :value="$totalCategories" icon="fas fa-layer-group" color="amber" :href="route('admin.categories.index')" />
-        <x-admin.stat-card label="Tổng tài khoản" :value="$totalAccounts" icon="fas fa-users" color="blue" :href="route('admin.accounts.index')" />
-        <x-admin.stat-card label="Tổng đơn hàng" :value="$totalOrders" icon="fas fa-receipt" color="green" :href="route('orders.index')" />
+        @foreach([
+            ['label' => 'Tổng sản phẩm', 'value' => $totalProducts, 'icon' => 'fas fa-shirt', 'color' => 'red', 'href' => route('admin.products.index')],
+            ['label' => 'Danh mục sản phẩm', 'value' => $totalCategories, 'icon' => 'fas fa-layer-group', 'color' => 'amber', 'href' => route('admin.categories.index')],
+            ['label' => 'Tổng tài khoản', 'value' => $totalAccounts, 'icon' => 'fas fa-users', 'color' => 'blue', 'href' => route('admin.accounts.index')],
+            ['label' => 'Tổng đơn hàng', 'value' => $totalOrders, 'icon' => 'fas fa-receipt', 'color' => 'green', 'href' => route('orders.index')],
+        ] as $stat)
+            <a class="admin-stat-card" href="{{ $stat['href'] }}">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}</p>
+                </div>
+            </a>
+        @endforeach
     </div>
 
     {{-- TRUY CẬP NHANH VÀ TỔNG QUAN --}}
