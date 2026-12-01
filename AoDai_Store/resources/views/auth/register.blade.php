@@ -98,7 +98,7 @@
                 <label for="TenDangNhap"
                        class="block text-xs font-semibold
                               text-gray-600 mb-2">
-                    Tên đăng nhập
+                    Tên đăng nhập*
                 </label>
 
                 <input
@@ -125,7 +125,7 @@
                 <label for="HoTen"
                        class="block text-xs font-semibold
                               text-gray-600 mb-2">
-                    Họ và tên
+                    Họ và tên*
                 </label>
 
                 <input
@@ -151,7 +151,7 @@
                 <label for="Email"
                        class="block text-xs font-semibold
                               text-gray-600 mb-2">
-                    Email
+                    Email*
                 </label>
 
                 <input
@@ -204,7 +204,7 @@
                 <label for="MatKhau"
                        class="block text-xs font-semibold
                               text-gray-600 mb-2">
-                    Mật khẩu
+                    Mật khẩu*
                 </label>
 
                 <div class="relative">
@@ -251,7 +251,7 @@
                 <label for="MatKhau_confirmation"
                        class="block text-xs font-semibold
                               text-gray-600 mb-2">
-                    Nhập lại mật khẩu
+                    Nhập lại mật khẩu*
                 </label>
 
                 <div class="relative">

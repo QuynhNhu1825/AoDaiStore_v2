@@ -6,9 +6,21 @@
 <div class="accounts-page w-full max-w-full min-w-0 space-y-4">
     {{-- THỐNG KÊ --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <x-admin.stat-card label="Tổng tài khoản" :value="$totalAccounts" icon="fas fa-users" color="blue" />
-        <x-admin.stat-card label="Đang hoạt động" :value="$activeAccounts" icon="fas fa-user-check" color="green" />
-        <x-admin.stat-card label="Bị khóa" :value="$lockedAccounts" icon="fas fa-user-lock" color="slate" />
+        @foreach([
+            ['label' => 'Tổng tài khoản', 'value' => $totalAccounts, 'icon' => 'fas fa-users', 'color' => 'blue'],
+            ['label' => 'Đang hoạt động', 'value' => $activeAccounts, 'icon' => 'fas fa-user-check', 'color' => 'green'],
+            ['label' => 'Bị khóa', 'value' => $lockedAccounts, 'icon' => 'fas fa-user-lock', 'color' => 'slate'],
+        ] as $stat)
+            <div class="admin-stat-card">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
 
     {{-- TÌM KIẾM --}}
@@ -16,7 +28,7 @@
         <form action="{{ route('admin.accounts.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center gap-3">
             <div class="relative w-full lg:flex-1 lg:max-w-md min-w-0">
                 <span class="absolute inset-y-0 left-3 flex items-center text-stone-400"><i class="fas fa-search text-[10px]"></i></span>
-                <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm tên đăng nhập, họ tên hoặc email..."
+                <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="Tìm theo tên đăng nhập, họ tên hoặc email..."
                     class="w-full pl-9 pr-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-[11px] focus:ring-0 focus:border-red-700 transition-all">
             </div>
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end">

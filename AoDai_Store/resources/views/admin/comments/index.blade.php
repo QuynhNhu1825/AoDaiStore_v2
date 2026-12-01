@@ -10,9 +10,21 @@
     {{-- ================= THỐNG KÊ ================= --}}
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
 
-        <x-admin.stat-card label="Tổng đánh giá" :value="$reviewTotal" icon="far fa-comment-dots" />
-        <x-admin.stat-card label="Chưa phản hồi" :value="$reviewUnanswered" icon="far fa-comment" color="amber" />
-        <x-admin.stat-card label="Đã phản hồi" :value="$reviewAnswered" icon="fas fa-circle-check" color="green" />
+        @foreach([
+            ['label' => 'Tổng đánh giá', 'value' => $reviewTotal, 'icon' => 'far fa-comment-dots', 'color' => 'red'],
+            ['label' => 'Chưa phản hồi', 'value' => $reviewUnanswered, 'icon' => 'far fa-comment', 'color' => 'amber'],
+            ['label' => 'Đã phản hồi', 'value' => $reviewAnswered, 'icon' => 'fas fa-circle-check', 'color' => 'green'],
+        ] as $stat)
+            <div class="admin-stat-card">
+                <span class="admin-stat-card-icon" data-color="{{ $stat['color'] }}">
+                    <i class="{{ $stat['icon'] }}" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                    <p class="admin-stat-card-label">{{ $stat['label'] }}</p>
+                    <p class="admin-stat-card-value">{{ number_format($stat['value'], 0, ',', '.') }}</p>
+                </div>
+            </div>
+        @endforeach
     </div>
 
     
@@ -33,7 +45,7 @@
             <input type="text"
                    name="search"
                    value="{{ request('search') }}"
-                   placeholder="Tên người dùng, sản phẩm..."
+                   placeholder="Tìm theo tên người dùng, sản phẩm, nội dung..."
                    class="w-full min-w-0 pl-9 pr-3 py-3
                           bg-stone-50 border border-stone-200
                           rounded-xl text-xs

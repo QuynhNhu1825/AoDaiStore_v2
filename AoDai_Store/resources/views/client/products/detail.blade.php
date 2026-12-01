@@ -291,34 +291,37 @@
 
                 {{-- SỐ LƯỢNG --}}
                 <div class="py-4">
-                    <span class="font-bold text-sm uppercase text-stone-700 block mb-3">
+                    <label for="quantity" class="font-bold text-sm uppercase text-stone-700 block mb-3">
                         Số lượng:
-                    </span>
+                    </label>
                     <div class="flex items-center w-32 border border-stone-300">
                         <button
                             type="button"
+                            aria-label="Giảm số lượng"
                             onclick="changeQty(-1)"
                             class="w-10 h-10 flex items-center justify-center hover:bg-stone-100"
                         >
                             -
                         </button>
                         <input
-                            type="number"
+                            type="text"
+                            inputmode="numeric"
                             name="SoLuong"
                             id="quantity"
                             value="1"
-                            min="1"
-                            max="1"
+                            aria-describedby="quantity-error"
                             class="w-12 h-10 text-center bg-transparent font-semibold focus:ring-0"
                         >
                         <button
                             type="button"
+                            aria-label="Tăng số lượng"
                             onclick="changeQty(1)"
                             class="w-10 h-10 flex items-center justify-center hover:bg-stone-100"
                         >
                             +
                         </button>
                     </div>
+                    <p id="quantity-error" class="text-sm text-red-700" aria-live="polite"></p>
                 </div>
 
 
@@ -949,6 +952,7 @@ window.addEventListener('resize', hideProductZoom);
     // CHỌN MÀU VÀ KÍCH CỠ
     // ===============================
     const qtyInput = document.getElementById('quantity');
+    const quantityError = document.getElementById('quantity-error');
     const stockInfo = document.getElementById('stock-info');
     const colorRadios = document.querySelectorAll('.color-radio');
     const sizeRadios = document.querySelectorAll('.size-radio');
@@ -989,8 +993,6 @@ window.addEventListener('resize', hideProductZoom);
             }
         });
 
-        const selectedSize = document.querySelector('input[name="MaSize"]:checked');
-
         updateSelectedVariant();
     }
 
@@ -1005,19 +1007,15 @@ window.addEventListener('resize', hideProductZoom);
         );
 
         const stock = detail ? Number(detail.SoLuong) : 0;
-        qtyInput.max = Math.max(stock, 1);
+        qtyInput.disabled = stock <= 0;
 
         if (stock > 0) {
             stockInfo.innerText = `(Còn ${stock} sản phẩm)`;
-            if (parseInt(qtyInput.value || '1', 10) > stock) {
-                qtyInput.value = 1;
-            }
-            qtyInput.disabled = false;
         } else {
             stockInfo.innerText = 'Vui lòng chọn kích cỡ';
-            qtyInput.value = 1;
-            qtyInput.disabled = true;
+            qtyInput.value = '1';
         }
+        validateQuantity();
 
         const priceElement = document.getElementById('product-price');
         if (priceElement && detail) {
@@ -1033,44 +1031,34 @@ window.addEventListener('resize', hideProductZoom);
         radio.addEventListener('change', updateSelectedVariant);
     });
 
-    // ===============================
+// ===============================
 // KIỂM TRA SỐ LƯỢNG TỒN KHO
 // ===============================
-function validateQuantity(showAlert = true) {
-    const selectedSize = document.querySelector(
-        'input[name="MaSize"]:checked'
-    );
+function validateQuantity() {
+    const selectedSize = document.querySelector('input[name="MaSize"]:checked');
+    const stock = Number(selectedSize?.dataset.stock ?? 0);
+    const enteredValue = qtyInput.value.trim();
+    const quantity = Number(enteredValue);
+    let message = '';
 
-    if (!selectedSize) return false;
-
-    const maxStock = parseInt(selectedSize.dataset.stock || '0', 10);
-    let quantity = parseInt(qtyInput.value || '1', 10);
-
-    if (maxStock <= 0) {
-        qtyInput.value = 1;
-        return false;
-    }
-
-    if (quantity > maxStock) {
-        qtyInput.value = maxStock;
-
-        if (showAlert) {
-            showNotification({
-                icon: 'warning',
-                title: 'Vượt quá số lượng tồn kho!',
-                text: `Sản phẩm hiện chỉ còn ${maxStock} sản phẩm trong kho.`
-            });
+    if (stock > 0) {
+        if (!/^\d+$/.test(enteredValue) || !Number.isSafeInteger(quantity) || quantity < 1) {
+            message = 'Vui lòng nhập số nguyên lớn hơn 0.';
+        } else if (quantity > stock) {
+            message = `Màu và kích cỡ đã chọn chỉ còn ${stock} sản phẩm.`;
         }
-
-        return false;
     }
 
-    if (quantity < 1 || isNaN(quantity)) {
-        qtyInput.value = 1;
+    if (quantityError.textContent !== message) {
+        quantityError.textContent = message;
+        qtyInput.setAttribute('aria-invalid', message ? 'true' : 'false');
     }
 
-    return true;
+    return stock > 0 && !message;
 }
+
+qtyInput.addEventListener('input', validateQuantity);
+updateVariantOptions();
 
 // ===============================
 // TĂNG GIẢM SỐ LƯỢNG
@@ -1089,8 +1077,13 @@ function changeQty(step) {
         return;
     }
 
-    const max = parseInt(selected.dataset.stock || '0', 10);
-    const current = parseInt(qtyInput.value || '1', 10);
+    if (!validateQuantity()) {
+        qtyInput.focus();
+        return;
+    }
+
+    const max = Number(selected.dataset.stock);
+    const current = Number(qtyInput.value);
 
     if (step > 0 && current >= max) {
         showNotification({
@@ -1101,11 +1094,7 @@ function changeQty(step) {
         return;
     }
 
-    let val = current + step;
-
-    if (val < 1) val = 1;
-
-    qtyInput.value = val;
+    qtyInput.value = String(Math.max(1, current + step));
 }
     // ===============================
     // ===============================
@@ -1253,18 +1242,21 @@ if (favoriteButton) {
                 return;
             }
 
-            if (!validateQuantity(true)) {
+            if (!validateQuantity()) {
                 e.preventDefault();
+                qtyInput.focus();
                 return;
             }
+
+            const qty = Number(qtyInput.value);
+            qtyInput.value = String(qty);
             
             // Nếu là khách vãng lai
             if (isGuest) {
                 e.preventDefault(); // Ngăn form gửi request lên server
 
                 const colorInput = document.querySelector('input[name="MaMau"]:checked');
-                const sizeInput = document.querySelector('input[name="MaSize"]:checked');
-                const qtyInput = document.getElementById('quantity');
+                const sizeInput = selectedSize;
                 
                 // Dữ liệu cần thiết để lưu vào giỏ hàng
                 const productId = "{{ $product->MaSanPham }}";
@@ -1277,23 +1269,11 @@ if (favoriteButton) {
                 const sizeId = sizeInput.value;
                 const sizeName = sizeInput.nextElementSibling.innerText.trim();
 
-                const qty = parseInt(qtyInput.value) || 1;
                 const price = parseFloat(sizeInput.dataset.price || 0); 
 
                 // Lấy giỏ hàng từ LocalStorage
                 let cart = JSON.parse(localStorage.getItem('guest_cart')) || [];
-                const stock = parseInt(sizeInput.dataset.stock || '0', 10);
-
-                // Kiểm tra số lượng muốn thêm
-                if (qty > stock) {
-                    showNotification({
-                        icon: 'warning',
-                        title: 'Không đủ số lượng!',
-                        text: `Sản phẩm hiện chỉ còn ${stock} sản phẩm trong kho.`
-                    });
-
-                    return;
-                }
+                const stock = Number(sizeInput.dataset.stock);
                 // Kiểm tra xem sản phẩm có trong giỏ chưa
                 let existingIndex = cart.findIndex(item => 
                     item.productId == productId && 
@@ -1424,17 +1404,7 @@ document.addEventListener('keydown', function(e) {
     /* =====================================
        ZOOM ẢNH - DESKTOP
     ===================================== */
-
-    
-
-   
-
-
     /* Chỉ bật zoom khi màn hình đủ rộng */
-    
-
-      
-
     /* =====================================
        MÁY TÍNH BẢNG
     ===================================== */

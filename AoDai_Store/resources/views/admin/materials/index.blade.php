@@ -22,7 +22,7 @@
                 <input
                     type="text"
                     name="search"
-                    placeholder="Tìm tên hoặc xuất xứ chất liệu..."
+                    placeholder="Tìm theo tên, xuất xứ chất liệu..."
                     value="{{ request('search') }}"
                     class="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[11px] focus:ring-0 focus:border-red-700 transition-all"
                 >

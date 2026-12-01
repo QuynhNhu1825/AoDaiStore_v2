@@ -29,10 +29,13 @@ class CartController extends Controller
     }
 
     $request->validate([
-        'SoLuong' => 'nullable|integer|min:1',
+        'SoLuong' => 'sometimes|required|integer|min:1',
         'MaMau'   => 'required',
         'MaSize'  => 'required',
     ], [
+        'SoLuong.required' => 'Vui lòng nhập số lượng sản phẩm.',
+        'SoLuong.integer'  => 'Số lượng sản phẩm phải là số nguyên.',
+        'SoLuong.min'      => 'Số lượng sản phẩm phải lớn hơn 0.',
         'MaMau.required'  => 'Vui lòng chọn màu sắc sản phẩm!',
         'MaSize.required' => 'Vui lòng chọn kích cỡ sản phẩm!',
     ]);
@@ -226,8 +229,9 @@ class CartController extends Controller
     }
 
     $request->validate([
-        'id'   => 'required|integer',
-        'type' => 'required|in:increase,decrease',
+        'id'       => 'required|integer',
+        'type'     => 'required|in:increase,decrease,set',
+        'quantity' => 'exclude_unless:type,set|required|integer|min:1',
     ]);
 
     $result = DB::transaction(function () use ($request) {
@@ -263,27 +267,20 @@ class CartController extends Controller
         $currentQuantity = (int) $item->SoLuong;
         $stock = (int) $productDetail->SoLuong;
 
-        if ($request->type === 'increase') {
+        $newQuantity = match ($request->type) {
+            'increase' => $currentQuantity + 1,
+            'decrease' => max(1, $currentQuantity - 1),
+            'set' => (int) $request->input('quantity'),
+        };
 
-            $newQuantity = $currentQuantity + 1;
-
-            // Không cho tăng vượt tồn kho
-            if ($newQuantity > $stock) {
-                return [
-                    'success' => false,
-                    'message' => "Sản phẩm chỉ còn {$stock} sản phẩm trong kho. Bạn đang có {$currentQuantity} sản phẩm trong giỏ."
-                ];
-            }
-
-            $item->SoLuong = $newQuantity;
-
-        } else {
-
-            if ($currentQuantity > 1) {
-                $item->SoLuong = $currentQuantity - 1;
-            }
+        if ($request->type !== 'decrease' && $newQuantity > $stock) {
+            return [
+                'success' => false,
+                'message' => "Sản phẩm chỉ còn {$stock} sản phẩm trong kho. Bạn đang có {$currentQuantity} sản phẩm trong giỏ."
+            ];
         }
 
+        $item->SoLuong = $newQuantity;
         $item->save();
 
         return [
